@@ -1,6 +1,6 @@
 [package]
 name = "arniko-mustang"
-version = "0.4.0"
+version = "0.5.0"
 edition = "2024"
 rust-version = "1.88"
 authors = ["The Exosphere Authors"]
@@ -37,12 +37,11 @@ tracing = "0.1"
 version = "0.7"
 optional = true
 
-# nixpt/bliss-engine's fork of anyrender_vello (lib name stays `anyrender_vello`),
-# so mustang and bliss share one VelloScenePainter/VelloWindowRenderer type
-# instead of mixing upstream DioxusLabs anyrender_vello 0.7 with the fork.
+# Upstream DioxusLabs anyrender_vello (vello 0.7 / wgpu 27). Mustang no longer
+# shares the bliss-engine fork's VelloScenePainter; hosts that need the fork's
+# types use `apply_vello_scene_effects` with a raw `vello::Scene`.
 [dependencies.anyrender_vello]
-package = "bliss-anyrender-vello"
-version = "0.3"
+version = "0.7"
 optional = true
 
 [dependencies.vello]
