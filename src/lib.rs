@@ -130,7 +130,11 @@ impl MustangCompositor {
     /// Apply effects to a scene
     ///
     /// This is the primary entry point for scene-native effect application.
-    /// Effects are applied in-order, with proper layer management.
+    /// Effects are applied in-order.
+    ///
+    /// Clip and Transform effects push a layer and leave it open: the caller
+    /// must pop it after drawing the content (two Clips leave two open
+    /// layers). An empty `effects` slice is a no-op.
     #[cfg(feature = "gpu")]
     pub fn apply_scene_effects<S: anyrender::PaintScene>(
         &mut self,
@@ -156,6 +160,26 @@ impl MustangCompositor {
             native_applied,
             deferred_effects: deferred,
         }
+    }
+
+    /// Apply effects to a raw `vello::Scene`.
+    ///
+    /// For hosts that compose a Vello scene directly and have no anyrender
+    /// painter (e.g. noonoo's frame hooks). Same result as
+    /// [`Self::apply_scene_effects`] through a `VelloScenePainter`.
+    ///
+    /// Clip and Transform effects push a layer and leave it open: the caller
+    /// must pop it after drawing the content (two Clips leave two open
+    /// layers). An empty `effects` slice is a no-op.
+    #[cfg(feature = "gpu")]
+    pub fn apply_vello_scene_effects(
+        &mut self,
+        scene: &mut vello::Scene,
+        effects: &[Effect],
+        viewport: (u32, u32),
+    ) -> SceneEffectResult {
+        let mut painter = anyrender_vello::VelloScenePainter::new(scene);
+        self.apply_scene_effects(&mut painter, effects, viewport)
     }
 
     /// Extract effects from metadata using the EffectMetadata trait
