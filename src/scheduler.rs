@@ -1,8 +1,12 @@
 //! Unified Scene Scheduling — coordinates Mustang GPU effects with
 //! DOM dirty-region tracking.
 //!
-//! The scheduler sits between the reactive layer and the renderer's
-//! `set_scene_effects` hook. It tracks when the DOM has changed (via
+//! The scheduler sits between the reactive layer and the host's per-frame
+//! effect hook (the host's own frame callback, which calls
+//! [`crate::MustangCompositor::apply_vello_scene_effects`] or
+//! [`crate::MustangCompositor::apply_scene_effects`]; the bliss-engine fork's
+//! `VelloWindowRenderer::set_scene_effects` is no longer part of mustang's
+//! dependency). It tracks when the DOM has changed (via
 //! the `DirectDomMutator` extension trait) and decides whether the
 //! per-frame effect application should actually re-run, or whether
 //! the cached effects from the previous frame are still valid.
@@ -10,7 +14,8 @@
 //! # Wiring
 //!
 //! 1. Create a `SceneScheduler` and hand it to the renderer via
-//!    `VelloWindowRenderer::set_scene_effects` (the closure captures it).
+//!    the host's frame hook (the closure captures it), e.g. noonoo's
+//!    `FrameHooks`.
 //! 2. Hand the same `SceneScheduler` to the reactive `Reactor` (or to
 //!    the `DirectDomMutator` extension trait) so that DOM mutations
 //!    bump the scheduler's dirty counter.
@@ -171,7 +176,7 @@ impl SceneScheduler {
         }
     }
 
-    /// Called by the renderer's `set_scene_effects` hook before
+    /// Called by the host's per-frame effect hook before
     /// re-applying effects. Returns `true` if the DOM has changed since
     /// the last application (i.e. effects should be re-applied), or
     /// `false` if the cached state is still valid.
